@@ -6,7 +6,6 @@ build-backend = "hatchling.build"
 name = "ui-navigator-agent"
 version = "0.1.0"
 description = "AI-powered UI navigation agent using Playwright and LangGraph"
-readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "langgraph",
@@ -20,9 +19,6 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
-
-[project.scripts]
-ui-agent = "ui_navigator_agent.agent:cli_main"   # optional CLI entry point
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ui_navigator_agent"]

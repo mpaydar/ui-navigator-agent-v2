@@ -8,8 +8,7 @@
     "build": {
       "commands": [
         "...",
-        "pip install .",
-        "pip install -r ui-navigator-backend/requirements.txt",
+        "pip install --no-cache-dir .",
         "playwright install --with-deps chromium"
       ]
     }
