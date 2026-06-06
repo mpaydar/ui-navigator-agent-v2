@@ -1,0 +1,48 @@
+name: Run UI Agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      website_url:
+        description: Target URL
+        required: true
+      goal:
+        description: Agent goal
+        required: true
+      task_name:
+        description: Screenshot folder name
+        required: true
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      AGENT_HEADLESS: "true"
+      AGENT_INTERACTIVE_MODE: "false"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package and Playwright
+        run: |
+          pip install -e .
+          playwright install --with-deps chromium
+
+      - name: Run agent
+        run: |
+          python -c "
+          from ui_navigator_agent import run_agent_task
+          result = run_agent_task(
+              website_url='${{ inputs.website_url }}',
+              goal='${{ inputs.goal }}',
+              task_name='${{ inputs.task_name }}',
+              interactive=False,
+              output_dir='screenshots',
+          )
+          print(result)
+          "
