@@ -1,0 +1,10 @@
+.venv/
+.git/
+.next/
+dist/
+screenshots/
+.env
+.env.local
+__pycache__/
+*.egg-info/
+ui-navigator-backend/screenshots/
