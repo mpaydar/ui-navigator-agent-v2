@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "provider": "python",
+  "packages": {
+    "python": "3.12"
+  },
+  "steps": {
+    "build": {
+      "commands": [
+        "...",
+        "pip install .",
+        "pip install -r ui-navigator-backend/requirements.txt",
+        "playwright install --with-deps chromium"
+      ]
+    }
+  },
+  "deploy": {
+    "startCommand": "sh -c 'cd ui-navigator-backend && uvicorn main:app --host 0.0.0.0 --port \"${PORT:-8000}\"'",
+    "variables": {
+      "AGENT_HEADLESS": "true",
+      "AGENT_INTERACTIVE_MODE": "false"
+    }
+  }
+}

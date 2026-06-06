@@ -18,6 +18,21 @@ load_dotenv()
 
 # Create screenshots directory
 from pathlib import Path
+
+
+def _format_api_error(error: Exception) -> str:
+    """Return a user-facing message for OpenAI/API failures."""
+    message = str(error)
+    if "insufficient_quota" in message:
+        return (
+            "OpenAI API quota exceeded. Check your plan and billing at "
+            "https://platform.openai.com/account/billing"
+        )
+    if "Error code: 429" in message:
+        return "OpenAI rate limit or quota exceeded. Please try again later or check billing."
+    if "Error code: 401" in message:
+        return "Invalid OpenAI API key. Check OPENAI_API_KEY in your environment."
+    return f"AI service error: {message}"
 os.makedirs("screenshots", exist_ok=True)
 
 # Global variables
@@ -672,6 +687,7 @@ class AgentState(TypedDict):
     goal_text_entered: bool  # Flag when goal is complete
     last_url: str  # Track URL changes to detect when stuck
     hover_explored: list[str]  # Track which elements we've hovered over for exploration
+    agent_error: str  # User-facing error (e.g. OpenAI quota exceeded)
 
 def _append_unique(visible_elements, role, name):
     """Append one element if it's not already present."""
@@ -1214,7 +1230,7 @@ Return JSON only:"""
             max_tokens=1000
         )
     except Exception as api_error:
-        print(f"❌ GPT-4 API Error: {api_error}")
+        state["agent_error"] = _format_api_error(api_error)
         state["role"] = ""
         state["name_pattern"] = ""
         return state
@@ -2100,6 +2116,8 @@ def set_goal(state: AgentState) -> AgentState:
     return state
 def decide_next_action(state: AgentState) -> str:
     """Decide the next action based on the state"""
+    if state.get("agent_error"):
+        return "end"
     if state.get("role", "") == "" or state.get("name_pattern", "") == "":
         return "end"
     else:
@@ -2171,11 +2189,21 @@ def run_agent_task(
             "failed_actions": [],
             "hover_explored": [],
             "goal_text_entered": False,
-            "last_url": ""
+            "last_url": "",
+            "agent_error": "",
         }
         
         config = {"recursion_limit": 50}
         final_state = app.invoke(init_state, config)
+
+        if final_state.get("agent_error"):
+            return {
+                "status": "error",
+                "error": final_state["agent_error"],
+                "goal": final_state.get("goal"),
+                "screenshots_dir": str(screenshots_dir),
+                "total_steps": i,
+            }
         
         return {
             "status": "success",
@@ -2214,7 +2242,8 @@ if __name__ == "__main__":
             "failed_actions": [],
             "hover_explored": [],
             "goal_text_entered": False,
-            "last_url": ""
+            "last_url": "",
+            "agent_error": "",
         }
         
         config = {"recursion_limit": 50}
